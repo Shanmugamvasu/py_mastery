@@ -468,7 +468,58 @@ def merge_config(defaults: dict, file_cfg: dict, env_cfg: dict) -> tuple[dict, d
       sources: {"dotted.key": "default" | "file" | "env"} for every leaf value in
                merged, sorted by key. Example: "db.host": "file", "retries": "env"
     """
-    raise NotImplementedError
+    # Find the uniques and type keys among three variables
+    # For dict type keys again get the list unique keys
+    # Format merged and source
+
+    unique_props = {}
+    unique_inner_props = {}
+
+    """
+    for key, value in defaults.items():
+        unique_props.setdefault(key, []).append(type(value).__name__)
+        if type(value).__name__ == "dict":
+            for iKey, iVal in value.items():
+                unique_inner_props.setdefault(f"{key}.{iKey}", []).append(
+                    type(iVal).__name__
+                )
+    
+
+    for key, value in file_cfg.items():
+        unique_props.setdefault(key, []).append(type(value).__name__)
+
+    for key, value in env_cfg.items():
+        unique_props.setdefault(key, []).append(type(value).__name__)
+
+    """
+
+    load_prop_inner_props(unique_props, unique_inner_props, defaults)
+
+    load_prop_inner_props(unique_props, unique_inner_props, file_cfg)
+
+    load_prop_inner_props(unique_props, unique_inner_props, env_cfg)
+
+    unique_props = {
+        k: list(dict.fromkeys(x for x in v if x != "NoneType"))
+        for k, v in unique_props.items()
+    }
+
+    unique_inner_props = {
+        k: list(dict.fromkeys(x for x in v if x != "NoneType"))
+        for k, v in unique_inner_props.items()
+    }
+
+    print(unique_props)
+    print(unique_inner_props)
+    # raise NotImplementedError
+
+
+def load_prop_inner_props(p, i, o):
+    for key, value in o.items():
+        p.setdefault(key, []).append(type(value).__name__)
+        if type(value).__name__ == "dict":
+            for iKey, iVal in value.items():
+                i.setdefault(f"{key}.{iKey}", []).append(type(iVal).__name__)
 
 
 # =============================================================================
